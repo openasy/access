@@ -9,6 +9,7 @@
     "members": "Üyeler",
     "signIn": "Oturum açma",
     "apiTokens": "API belirteçleri",
+    "backups": "Yedekler",
     "account": "Hesap",
     "loading": "Yükleniyor",
     "reading": "Talepler ve şu an kimin erişimi olduğu okunuyor."
@@ -236,6 +237,10 @@
     "signin": {
       "title": "Oturum açma",
       "description": "OpenAsy Identity, Keycloak ya da Microsoft Entra ID gibi, kişilerin oturum açabileceği kimlik sağlayıcıları ve hangi gruplarının hangi rolü verdiği."
+    },
+    "backups": {
+      "title": "Yedekler",
+      "description": "Bu ürünün veritabanı kopyaları ve geri yükleme."
     },
     "tokens": {
       "title": "API belirteçleri",

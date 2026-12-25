@@ -9,6 +9,7 @@
     "members": "Mitglieder",
     "signIn": "Anmeldung",
     "apiTokens": "API-Token",
+    "backups": "Sicherungen",
     "account": "Konto",
     "loading": "Wird geladen",
     "reading": "Anfragen und aktuelle Zugriffe werden gelesen."
@@ -236,6 +237,10 @@
     "signin": {
       "title": "Anmeldung",
       "description": "Identitätsanbieter, mit denen sich Personen anmelden können, etwa OpenAsy Identity, Keycloak oder Microsoft Entra ID, und welche ihrer Gruppen welche Rolle geben."
+    },
+    "backups": {
+      "title": "Sicherungen",
+      "description": "Kopien der Datenbank dieses Produkts und wie man eine wiederherstellt."
     },
     "tokens": {
       "title": "API-Token",

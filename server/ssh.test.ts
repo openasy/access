@@ -51,21 +51,25 @@ describe("public keys", () => {
     expect(() => parsePublicKey(`ssh-ed25519 ${Buffer.concat([Buffer.from(data!, "base64"), Buffer.from([0])]).toString("base64")}`)).toThrow(/after its end/);
   });
 
-  it.skipIf(!sshKeygen)("reads every type ssh-keygen makes, and refuses short RSA keys", () => {
-    for (const [type, bits] of [
-      ["ed25519", ""],
-      ["ecdsa", "256"],
-      ["ecdsa", "521"],
-      ["rsa", "3072"],
-    ] as const) {
-      const file = join(dir, `id_${type}${bits}`);
-      keygen("-q", "-t", type, ...(bits ? ["-b", bits] : []), "-N", "", "-C", "test", "-f", file);
-      const key = parsePublicKey(readFileSync(`${file}.pub`, "utf8"));
-      expect(`${key.fingerprint} test`).toBe(keygen("-l", "-E", "sha256", "-f", `${file}.pub`).split(" ").slice(1, 3).join(" "));
-    }
-    keygen("-q", "-t", "rsa", "-b", "1024", "-N", "", "-f", join(dir, "id_short"));
-    expect(() => parsePublicKey(readFileSync(join(dir, "id_short.pub"), "utf8"))).toThrow(/at least 2048 bits/);
-  });
+  it.skipIf(!sshKeygen)(
+    "reads every type ssh-keygen makes, and refuses short RSA keys",
+    () => {
+      for (const [type, bits] of [
+        ["ed25519", ""],
+        ["ecdsa", "256"],
+        ["ecdsa", "521"],
+        ["rsa", "3072"],
+      ] as const) {
+        const file = join(dir, `id_${type}${bits}`);
+        keygen("-q", "-t", type, ...(bits ? ["-b", bits] : []), "-N", "", "-C", "test", "-f", file);
+        const key = parsePublicKey(readFileSync(`${file}.pub`, "utf8"));
+        expect(`${key.fingerprint} test`).toBe(keygen("-l", "-E", "sha256", "-f", `${file}.pub`).split(" ").slice(1, 3).join(" "));
+      }
+      keygen("-q", "-t", "rsa", "-b", "1024", "-N", "", "-f", join(dir, "id_short"));
+      expect(() => parsePublicKey(readFileSync(join(dir, "id_short.pub"), "utf8"))).toThrow(/at least 2048 bits/);
+    },
+    30_000,
+  ); // finding the primes of an RSA key can take seconds
 });
 
 describe("certificates", () => {

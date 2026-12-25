@@ -62,6 +62,7 @@ const auth = createAuth({
   secretsKey: kek,
   // Every sign-in, failure and change to members and tokens joins the audit log (ADR 0013).
   onEvent: (event) => access.recordAuth(event),
+  audit: false, // Access keeps its own log, on its Audit page
 });
 const products = parseProducts(process.env.OPENASY_PRODUCTS);
 if (products.invalid.length) log("warn", "OPENASY_PRODUCTS: left out entries that are not id=https://address", { entries: products.invalid });

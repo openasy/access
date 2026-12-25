@@ -9,6 +9,7 @@
     "members": "Members",
     "signIn": "Sign-in",
     "apiTokens": "API tokens",
+    "backups": "Backups",
     "account": "Account",
     "loading": "Loading",
     "reading": "Reading requests and who has access now."
@@ -236,6 +237,10 @@
     "signin": {
       "title": "Sign-in",
       "description": "Identity providers people can sign in with, such as OpenAsy Identity, Keycloak or Microsoft Entra ID, and which of their groups give which role."
+    },
+    "backups": {
+      "title": "Backups",
+      "description": "Copies of this product's database, and how to restore one."
     },
     "tokens": {
       "title": "API tokens",

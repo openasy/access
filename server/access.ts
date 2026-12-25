@@ -190,10 +190,22 @@ export function createAccess(db: DatabaseSync, { keyring, publicUrl, pendingHour
       const u = id ? (db.prepare("SELECT name, email FROM auth_users WHERE id = ?").get(id) as { name: string; email: string } | undefined) : undefined;
       return u ? `${u.name} <${u.email}>` : (id ?? "");
     };
-    record(person(event.actor) || "unknown", `auth.${event.type}`, person(event.target ?? event.actor), {
-      result: event.type === "sign-in-failed" ? "denied" : "success",
-      detail: [event.method, event.detail, `from ${event.ip}`].filter(Boolean).join(", "),
+    record(person(event.actor) || (event.type.startsWith("backup-") ? "Access" : "unknown"), `auth.${event.type}`, person(event.target ?? event.actor), {
+      result: event.type === "sign-in-failed" || event.type === "backup-failed" ? "denied" : "success",
+      detail: [event.method, event.detail, event.ip && `from ${event.ip}`].filter(Boolean).join(", "),
     });
+  }
+
+  // A script that keeps asking for what it may not have is recorded 60 times an hour, not each time.
+  const refusals = new Map<string, { since: number; n: number }>();
+  /** A request refused because the role of whoever made it is not enough. */
+  function recordRefusal(actor: Actor, method: string, path: string, ip?: string) {
+    const name = who(actor);
+    const last = refusals.get(name);
+    const now = last && last.since + 3_600_000 > clock() ? last : { since: clock(), n: 0 };
+    if (refusals.size > 10_000) refusals.clear();
+    refusals.set(name, now);
+    if (now.n++ < 60) record(name, "auth.refused", `${method} ${path}`, { result: "denied", detail: ip && `from ${ip}` });
   }
 
   // ---------------------------------------------------------------- the certificate authority
@@ -709,6 +721,7 @@ export function createAccess(db: DatabaseSync, { keyring, publicUrl, pendingHour
     exportCsv,
     record,
     recordAuth,
+    recordRefusal,
     tick: expire,
     summary,
     gauges,

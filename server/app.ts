@@ -270,6 +270,15 @@ export function createApp({ db, access, version, auth, adminToken, webDir, docsD
     return { person: { id: p.user.id, email: p.user.email, name: p.user.name }, name: p.user.name, role: p.role, mfa: p.mfa || p.method.startsWith("oidc:") };
   }
 
+  /** After a 403: who was refused goes to the audit log. Requests from another site and unfinished sign-ins do not. */
+  function auditRefusal(req: IncomingMessage, path: string) {
+    try {
+      access.recordRefusal(authorize(req, "viewer")!, req.method ?? "GET", path, req.socket.remoteAddress);
+    } catch (err) {
+      if (!(err instanceof AuthError)) throw err;
+    }
+  }
+
   async function route(req: IncomingMessage, res: ServerResponse): Promise<string> {
     const url = new URL(req.url ?? "/", "http://localhost");
     const path = url.pathname;
@@ -306,7 +315,10 @@ export function createApp({ db, access, version, auth, adminToken, webDir, docsD
       return "/api/docs";
     }
 
-    if (await auth.handle(req, res)) return auth.routeName(req) ?? "/api/v1/auth/*";
+    if (await auth.handle(req, res)) {
+      if (res.statusCode === 403) auditRefusal(req, path);
+      return auth.routeName(req) ?? "/api/v1/auth/*";
+    }
 
     for (const r of compiled) {
       const m = path.match(r.re);
@@ -326,6 +338,7 @@ export function createApp({ db, access, version, auth, adminToken, webDir, docsD
       } catch (err) {
         if (err instanceof AuthError) {
           sendProblem(res, err);
+          if (err.code === "forbidden") auditRefusal(req, path);
           if (!req.complete) req.resume();
           return r.path;
         }
